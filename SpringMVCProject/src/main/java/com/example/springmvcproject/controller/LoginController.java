@@ -54,6 +54,7 @@ public class LoginController {
 
         UserEntity userEntity = new UserEntity();
 
+
         userEntity.setEmail(email);
         userEntity.setName(name);
         userEntity.setPassword(password);
