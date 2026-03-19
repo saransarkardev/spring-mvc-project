@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <title>Reset Password</title>
 </head>
-<body style="display:flex; justify-content:center; align-items:center; height:100vh;">
+<body>
 
 <h2>Reset Password</h2>
 
@@ -12,9 +12,7 @@
 
     <input type="hidden" name="email" value="${email}">
 
-
     <table>
-
         <tr>
             <td>New Password :</td>
             <td>
@@ -34,7 +32,6 @@
                 <input type="submit" value="Reset Password">
             </td>
         </tr>
-
     </table>
 </form>
 
@@ -43,4 +40,3 @@
 
 </body>
 </html>
-

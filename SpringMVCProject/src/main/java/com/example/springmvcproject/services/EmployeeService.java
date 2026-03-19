@@ -20,5 +20,33 @@ public class EmployeeService {
     public Employee registerEmployee(Employee emp) {
         return employeeRepository.save(emp);
     }
+
+    public Employee getSingleEmpInfo(int id) {
+        return employeeRepository.findById(id).get();
+    }
+
+
+    // Update Employee
+    public Employee updateSingleEmployeeInfo(int id, Employee updatedEmployee) {
+
+        Employee emp = employeeRepository.findById(id).get();
+
+        emp.setEmpName(updatedEmployee.getEmpName());
+        emp.setEmpEmail(updatedEmployee.getEmpEmail());
+        emp.setEmpCity(updatedEmployee.getEmpCity());
+        emp.setEmpContactNo(updatedEmployee.getEmpContactNo());
+
+        employeeRepository.save(emp);
+
+        return emp;
+    }
+
+    //Delete Employee
+    public String deleteEmployeeInfo(int id) {
+         employeeRepository.deleteById(id);
+
+         String message = "Record Deleted";
+         return message;
+    }
 }
 

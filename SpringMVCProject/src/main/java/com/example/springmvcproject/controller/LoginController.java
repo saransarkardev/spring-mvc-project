@@ -62,7 +62,7 @@ public class LoginController {
 
         loginService.registerUser(userEntity);
 
-        return "home.jsp";
+        return "login.jsp";
     }
 
 }

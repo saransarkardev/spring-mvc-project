@@ -2,367 +2,66 @@
 <html>
 <head>
     <meta charset="UTF-8">
-    <title>Login — Dashboard</title>
-    <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Bebas+Neue&family=Space+Grotesk:wght@300;400;500&display=swap" rel="stylesheet">
+    <title>Login</title>
     <style>
-        :root {
-            --bg:      #050508;
-            --surface: #0c0c14;
-            --neon-a:  #00ffe0;
-            --neon-b:  #ff2d6b;
-            --neon-c:  #b400ff;
-            --text:    #d8deff;
-            --muted:   #4a4a6a;
-            --mono:    'Share Tech Mono', monospace;
-            --display: 'Bebas Neue', sans-serif;
-            --body:    'Space Grotesk', sans-serif;
-        }
-
-        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
         body {
-            min-height: 100vh;
-            display: flex; align-items: center; justify-content: center;
-            background: var(--bg);
-            font-family: var(--body);
-            overflow: hidden;
-            position: relative;
+            font-family: Arial, sans-serif;
+            background-color: #f5f5f5;
+            margin: 0;
+            padding: 0;
         }
 
-        /* Scanlines */
-        body::before {
-            content: '';
-            position: fixed; inset: 0;
-            background: repeating-linear-gradient(
-                    0deg,
-                    transparent, transparent 2px,
-                    rgba(0,0,0,0.18) 2px, rgba(0,0,0,0.18) 4px
-            );
-            pointer-events: none; z-index: 100;
-            animation: scanPan 12s linear infinite;
-        }
-        @keyframes scanPan { to { background-position: 0 200px; } }
-
-        /* Noise */
-        body::after {
-            content: '';
-            position: fixed; inset: 0;
-            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
-            opacity: 0.55; pointer-events: none; z-index: 99;
-        }
-
-        /* Grid */
-        .grid-bg {
-            position: fixed; inset: 0; pointer-events: none; z-index: 1;
-            background-image:
-                    linear-gradient(rgba(0,255,224,0.03) 1px, transparent 1px),
-                    linear-gradient(90deg, rgba(0,255,224,0.03) 1px, transparent 1px);
-            background-size: 48px 48px;
-        }
-
-        /* Blobs */
-        .blob { position: fixed; border-radius: 50%; pointer-events: none; z-index: 1; filter: blur(90px); }
-        .blob-1 {
-            width: 400px; height: 400px;
-            background: radial-gradient(circle, rgba(0,255,224,0.11), transparent 70%);
-            top: -100px; right: -80px;
-            animation: drift1 14s ease-in-out infinite alternate;
-        }
-        .blob-2 {
-            width: 340px; height: 340px;
-            background: radial-gradient(circle, rgba(255,45,107,0.09), transparent 70%);
-            bottom: -80px; left: -60px;
-            animation: drift2 17s ease-in-out infinite alternate;
-        }
-        @keyframes drift1 { to { transform: translate(-40px, 50px); } }
-        @keyframes drift2 { to { transform: translate(30px, -40px); } }
-
-        /* Corners */
-        .corner { position: fixed; width: 60px; height: 60px; pointer-events: none; z-index: 5; }
-        .corner::before, .corner::after { content: ''; position: absolute; background: var(--neon-a); }
-        .corner::before { width: 100%; height: 1px; top: 0; left: 0; box-shadow: 0 0 8px var(--neon-a); }
-        .corner::after  { width: 1px; height: 100%; top: 0; left: 0; box-shadow: 0 0 8px var(--neon-a); }
-        .corner.tl { top: 24px; left: 24px; }
-        .corner.tr { top: 24px; right: 24px; transform: scaleX(-1); }
-        .corner.bl { bottom: 24px; left: 24px; transform: scaleY(-1); }
-        .corner.br { bottom: 24px; right: 24px; transform: scale(-1); }
-
-        /* Status bar */
-        .status-bar {
-            position: fixed; top: 0; left: 0; right: 0; z-index: 50;
-            height: 28px;
-            background: rgba(0,255,224,0.04);
-            border-bottom: 1px solid rgba(0,255,224,0.1);
-            display: flex; align-items: center; justify-content: space-between;
-            padding: 0 20px;
-            font-family: var(--mono); font-size: 10px; color: var(--muted);
-            animation: fadeDown 0.5s ease both;
-        }
-        .status-dot {
-            display: inline-block; width: 6px; height: 6px; border-radius: 50%;
-            background: var(--neon-b); box-shadow: 0 0 6px var(--neon-b);
-            margin-right: 6px; animation: pulse 2s ease-in-out infinite;
-        }
-        @keyframes pulse    { 0%,100%{ opacity:1 } 50%{ opacity:0.3 } }
-        @keyframes fadeDown { from { opacity:0; transform:translateY(-8px); } to { opacity:1; transform:translateY(0); } }
-
-        /* ── Card ── */
-        .card {
-            position: relative; z-index: 10;
-            width: 420px;
-            background: rgba(12,12,20,0.88);
-            border: 1px solid rgba(0,255,224,0.14);
-            border-radius: 4px;
-            backdrop-filter: blur(20px);
-            box-shadow:
-                    0 0 0 1px rgba(0,255,224,0.05),
-                    0 40px 100px rgba(0,0,0,0.7),
-                    inset 0 1px 0 rgba(0,255,224,0.07);
-            animation: cardIn 0.8s cubic-bezier(0.16,1,0.3,1) both;
-        }
-        @keyframes cardIn {
-            from { opacity:0; transform:translateY(30px) scale(0.97); }
-            to   { opacity:1; transform:translateY(0) scale(1); }
-        }
-
-        /* top bar */
-        .card-topbar {
-            height: 36px;
-            background: rgba(0,255,224,0.04);
-            border-bottom: 1px solid rgba(0,255,224,0.1);
-            border-radius: 4px 4px 0 0;
-            display: flex; align-items: center; gap: 8px; padding: 0 16px;
-        }
-        .dot { width: 8px; height: 8px; border-radius: 50%; }
-        .dot-r { background: var(--neon-b); box-shadow: 0 0 6px var(--neon-b); }
-        .dot-y { background: #ffcc00;       box-shadow: 0 0 6px #ffcc00; }
-        .dot-g { background: var(--neon-a); box-shadow: 0 0 6px var(--neon-a); }
-        .card-topbar span { margin-left: auto; font-family: var(--mono); font-size: 10px; color: var(--muted); }
-
-        .card-body { padding: 40px 44px 36px; }
-
-        /* heading */
-        h1 {
-            font-family: var(--display); font-size: 50px; line-height: 0.95;
-            letter-spacing: 2px; color: #fff;
-            text-shadow: 0 0 30px rgba(0,255,224,0.15);
-            margin-bottom: 8px;
-            opacity: 0; animation: slideUp 0.6s 0.2s cubic-bezier(0.16,1,0.3,1) forwards;
-        }
-        h1 .hl { color: var(--neon-a); text-shadow: 0 0 20px var(--neon-a), 0 0 60px rgba(0,255,224,0.25); }
-
-        .sub {
-            font-size: 13px; color: var(--muted); font-weight: 300; line-height: 1.6;
-            margin-bottom: 32px;
-            opacity: 0; animation: slideUp 0.6s 0.28s cubic-bezier(0.16,1,0.3,1) forwards;
-        }
-
-        /* ── Fields ── */
-        .field-block { margin-bottom: 20px; }
-        .field-block label {
-            display: flex; align-items: center; gap: 6px;
-            font-family: var(--mono); font-size: 10px; letter-spacing: 0.15em;
-            text-transform: uppercase; color: var(--neon-a);
-            margin-bottom: 8px; opacity: 0.7;
-        }
-        .field-block label::before { content: '//'; color: var(--muted); }
-
-        .field-block:nth-child(1) { opacity:0; animation: slideUp 0.6s 0.25s cubic-bezier(0.16,1,0.3,1) forwards; }
-        .field-block:nth-child(2) { opacity:0; animation: slideUp 0.6s 0.32s cubic-bezier(0.16,1,0.3,1) forwards; }
-
-        /* input accent bar */
-        .input-wrap { position: relative; }
-        .input-wrap::before {
-            content: '';
-            position: absolute; left: 0; top: 0; bottom: 0; width: 2px;
-            background: var(--muted); border-radius: 2px;
-            transition: background 0.25s, box-shadow 0.25s;
-        }
-        .input-wrap:focus-within::before {
-            background: var(--neon-a); box-shadow: 0 0 8px var(--neon-a);
+        .container {
+            width: 350px;
+            margin: 100px auto;
+            padding: 25px;
+            background-color: white;
+            border: 1px solid #ccc;
+            text-align: center;
         }
 
         input[type="text"],
         input[type="password"] {
-            width: 100%;
-            background: rgba(0,255,224,0.03);
-            border: 1px solid rgba(0,255,224,0.1);
-            border-left: none;
-            border-radius: 0 3px 3px 0;
-            padding: 13px 16px 13px 18px;
-            font-size: 14px; font-family: var(--mono);
-            color: var(--text); outline: none;
-            transition: border-color 0.25s, background 0.25s, box-shadow 0.25s;
-            caret-color: var(--neon-a); letter-spacing: 0.05em;
-        }
-        input[type="text"]::placeholder,
-        input[type="password"]::placeholder { color: var(--muted); font-size: 12px; }
-        input[type="text"]:hover,
-        input[type="password"]:hover {
-            border-color: rgba(0,255,224,0.2); background: rgba(0,255,224,0.05);
-        }
-        input[type="text"]:focus,
-        input[type="password"]:focus {
-            border-color: rgba(0,255,224,0.45); background: rgba(0,255,224,0.06);
-            box-shadow: 0 0 0 3px rgba(0,255,224,0.06);
-        }
-
-        /* ── Buttons ── */
-        .btn-row {
-            display: flex; gap: 10px; padding-top: 8px;
-            opacity: 0; animation: slideUp 0.6s 0.39s cubic-bezier(0.16,1,0.3,1) forwards;
+            width: 90%;
+            padding: 8px;
+            margin-top: 5px;
+            margin-bottom: 15px;
         }
 
         input[type="submit"],
         input[type="reset"] {
-            flex: 1; border: none; outline: none;
-            border-radius: 3px; padding: 13px 0;
-            font-family: var(--mono); font-size: 12px; letter-spacing: 0.12em;
-            text-transform: uppercase; cursor: pointer;
-            transition: all 0.2s ease; position: relative; overflow: hidden;
-        }
-        input[type="submit"]::after,
-        input[type="reset"]::after {
-            content: '';
-            position: absolute; top: 0; left: -100%; width: 100%; height: 100%;
-            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.1), transparent);
-            transition: left 0.4s ease;
-        }
-        input[type="submit"]:hover::after,
-        input[type="reset"]:hover::after { left: 100%; }
-
-        input[type="submit"] {
-            background: rgba(0,255,224,0.08); color: var(--neon-a);
-            border: 1px solid rgba(0,255,224,0.35);
-            box-shadow: 0 0 16px rgba(0,255,224,0.1), inset 0 0 12px rgba(0,255,224,0.04);
-        }
-        input[type="submit"]:hover {
-            background: rgba(0,255,224,0.14); border-color: var(--neon-a);
-            box-shadow: 0 0 28px rgba(0,255,224,0.25);
-            transform: translateY(-2px);
-        }
-        input[type="submit"]:active { transform: translateY(0); }
-
-        input[type="reset"] {
-            background: rgba(255,45,107,0.05); color: rgba(255,45,107,0.6);
-            border: 1px solid rgba(255,45,107,0.15);
-        }
-        input[type="reset"]:hover {
-            background: rgba(255,45,107,0.1); color: var(--neon-b);
-            border-color: rgba(255,45,107,0.4);
-            box-shadow: 0 0 16px rgba(255,45,107,0.12);
-            transform: translateY(-2px);
+            padding: 8px 15px;
+            margin: 5px;
         }
 
-        /* ── Divider ── */
-        .divider {
-            height: 1px;
-            background: linear-gradient(90deg, transparent, rgba(0,255,224,0.15), transparent);
-            margin: 28px 0 22px;
-            opacity: 0; animation: slideUp 0.6s 0.45s cubic-bezier(0.16,1,0.3,1) forwards;
-        }
-
-        /* ── Links ── */
-        .links {
-            display: flex; justify-content: space-between;
-            opacity: 0; animation: slideUp 0.6s 0.5s cubic-bezier(0.16,1,0.3,1) forwards;
-        }
-        .links a {
-            font-family: var(--mono); font-size: 11px; letter-spacing: 0.08em;
-            color: var(--muted); text-decoration: none; transition: color 0.2s; position: relative;
-        }
-        .links a::after {
-            content: ''; position: absolute; left: 0; bottom: -2px;
-            width: 0; height: 1px;
-            background: var(--neon-a); box-shadow: 0 0 6px var(--neon-a);
-            transition: width 0.25s;
-        }
-        .links a:hover { color: var(--neon-a); }
-        .links a:hover::after { width: 100%; }
-
-        @keyframes slideUp {
-            from { opacity:0; transform:translateY(16px); }
-            to   { opacity:1; transform:translateY(0); }
+        a {
+            margin: 0 10px;
+            text-decoration: none;
         }
     </style>
 </head>
 <body>
 
-<div class="corner tl"></div>
-<div class="corner tr"></div>
-<div class="corner bl"></div>
-<div class="corner br"></div>
+<div class="container">
+    <h2>Welcome back</h2>
+    <p>Sign in to continue to your account</p>
 
-<div class="grid-bg"></div>
-<div class="blob blob-1"></div>
-<div class="blob blob-2"></div>
+    <form action="login" method="post">
+        <label for="user">User</label><br>
+        <input type="text" name="user" id="user" placeholder="Enter your username"><br>
 
-<div class="status-bar">
-    <span><span class="status-dot"></span>AUTH REQUIRED &nbsp;|&nbsp; SESSION NULL</span>
-    <span id="clock"></span>
-    <span>v2.4.1 &nbsp;|&nbsp; NODE-07</span>
+        <label for="password">Password</label><br>
+        <input type="password" name="password" id="password" placeholder="Enter your password"><br>
+
+        <input type="submit" value="Login">
+        <input type="reset" value="Reset">
+    </form>
+
+    <br>
+
+    <a href="register.html">Sign Up</a>
+    <a href="forgotPassword.jsp">Forgot Password</a>
 </div>
-
-<div class="card">
-    <div class="card-topbar">
-        <div class="dot dot-r"></div>
-        <div class="dot dot-y"></div>
-        <div class="dot dot-g"></div>
-        <span>auth.login &nbsp;—&nbsp; awaiting credentials</span>
-    </div>
-
-    <div class="card-body">
-        <h1>SIGN <span class="hl">IN</span></h1>
-        <p class="sub">Sign in to continue to your account.</p>
-
-        <form action="login" method="post">
-            <div class="field-block" style="animation: slideUp 0.6s 0.25s cubic-bezier(0.16,1,0.3,1) both; opacity: 0; animation-fill-mode: forwards;">
-                <label for="user">user_id</label>
-                <div class="input-wrap">
-                    <input type="text" name="user" id="user" placeholder="enter username...">
-                </div>
-            </div>
-
-            <div class="field-block" style="animation: slideUp 0.6s 0.32s cubic-bezier(0.16,1,0.3,1) both; opacity: 0; animation-fill-mode: forwards;">
-                <label for="password">password</label>
-                <div class="input-wrap">
-                    <input type="password" name="password" id="password" placeholder="••••••••••••">
-                </div>
-            </div>
-
-            <div style="animation: slideUp 0.6s 0.39s cubic-bezier(0.16,1,0.3,1) both; opacity: 0; animation-fill-mode: forwards;">
-                <table>
-                    <tr>
-                        <td colspan="2" style="padding: 0;">
-                            <div class="btn-row" style="animation: none; opacity: 1;">
-                                <input type="submit" value="[ LOGIN ]">
-                                <input type="reset" value="[ RESET ]">
-                            </div>
-                        </td>
-                    </tr>
-                </table>
-            </div>
-        </form>
-
-        <div class="divider"></div>
-
-        <div class="links">
-            <a href="register.html">⊕ &nbsp;Sign Up</a>
-            <a href="forgotPassword.jsp">? &nbsp;Forgot Password</a>
-        </div>
-    </div>
-</div>
-
-<script>
-    function tick() {
-        const now = new Date();
-        const t = now.toTimeString().split(' ')[0];
-        const d = now.toLocaleDateString('en-GB').replace(/\//g, '.');
-        document.getElementById('clock').textContent = d + ' · ' + t;
-    }
-    tick(); setInterval(tick, 1000);
-</script>
 
 </body>
 </html>
-

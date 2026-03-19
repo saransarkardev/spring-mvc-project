@@ -22,11 +22,9 @@ public class EmployeeController {
 
     @RequestMapping("/allemp")
     public String getAllEmployees(HttpServletRequest request) {
-        System.out.println("**************************");
+
         List<Employee> listOfEmployees = employeeService.getAllEmployees();
-        for(Employee emp : listOfEmployees) {
-            System.out.println("Emp : "+emp.getEmpName());
-        }
+
         request.setAttribute("emplist", listOfEmployees);
         return "home.jsp";
     }
@@ -38,7 +36,7 @@ public class EmployeeController {
     }
 
     @PostMapping("/addemp")
-    public String signUp(HttpServletRequest request, HttpServletResponse response) {
+    public String addEmp(HttpServletRequest request) {
         System.out.println("Add Employee is Called");
         String empId = request.getParameter("empId");
         String empName = request.getParameter("empName");
@@ -54,11 +52,73 @@ public class EmployeeController {
 
         emp.setEmpId(empId);
         emp.setEmpName(empName);
-        employeeService.registerEmployee(emp);       8
+        emp.setEmpEmail(empEmail);
+        emp.setEmpCity(empCity);
+        emp.setEmpContactNo(Long.parseLong(empContact));
+
+        employeeService.registerEmployee(emp);
+
 
         List<Employee> listOfEmployees = employeeService.getAllEmployees();
         request.setAttribute("emplist", listOfEmployees);
 
-        return "redirect:/allemp";
+        return "home.jsp";
+    }
+
+    @GetMapping("/view-emp")
+    public String viewEmp(@RequestParam int id, HttpServletRequest request) {
+        System.out.println("Id : "+ id);
+
+        Employee emp = employeeService.getSingleEmpInfo(id);
+        request.setAttribute("emp", emp);
+        return "view-emp.jsp";
+    }
+
+    @GetMapping("/edit-emp")
+    public String editEmp(@RequestParam int id, HttpServletRequest request) {
+
+        Employee emp = employeeService.getSingleEmpInfo(id);
+
+        request.setAttribute("emp", emp);
+
+        return "edit-emp.jsp";
+    }
+
+    @PostMapping("/update-emp")
+    public String updateEmp(@RequestParam int id, HttpServletRequest request) {
+
+        System.out.println("Id : " + id);
+
+        String empId = request.getParameter("empId");
+        String empName = request.getParameter("empName");
+        String empEmail = request.getParameter("empEmail");
+        String empContactNo = request.getParameter("empContactNo");
+        String empCity = request.getParameter("empCity");
+
+        Employee employee = new Employee();
+        employee.setEmpId(empId);
+        employee.setEmpName(empName);
+        employee.setEmpEmail(empEmail);
+        employee.setEmpContactNo(Long.parseLong(empContactNo));
+        employee.setEmpCity(empCity);
+
+
+       Employee emp = employeeService.updateSingleEmployeeInfo(id, employee);
+
+       List<Employee> listOfEmployees = employeeService.getAllEmployees();
+       request.setAttribute("emplist", listOfEmployees);
+
+       return "home.jsp";
+    }
+
+    @GetMapping("/delete-emp")
+    public String deleteEmp(@RequestParam int id, HttpServletRequest request) {
+
+        String message = employeeService.deleteEmployeeInfo(id);
+        request.setAttribute("message", message);
+        List<Employee> listOfEmployees = employeeService.getAllEmployees();
+        request.setAttribute("emplist", listOfEmployees);
+        return "home.jsp";
+
     }
 }
